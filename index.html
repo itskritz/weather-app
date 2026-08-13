@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #a0e7e5, #b4f8c8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 30px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      color: #008cd8;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    input {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      width: 70%;
+      margin-bottom: 15px;
+    }
+    
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #00b4d8;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #0096c7; }
+    .weather-info { margin-top: 20px; font-size: 18px; }
+    @media (max-width: 500px) {
+      .container { padding: 20px; font-size: 16px; }
+      input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Weather App</h2>
+    <input type="text" id="city" placeholder="Enter location">
+    <button onclick="getWeather()">Get Weather</button>
+    <div class="weather-info" id="weather"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById('city').value;
+      const apiKey = "0d37dd1e1aab66e97ba14b9e23bdd7ac"; 
+
+      try {
+        const geoUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=1&appid=${apiKey}`;
+        const geoRes = await fetch(geoUrl);
+        const geoData = await geoRes.json();
+
+        if (geoData.length === 0) {
+          document.getElementById('weather').innerHTML = " Location not found.";
+          return;
+        }
+
+        const { lat, lon, name, country } = geoData[0];
+
+        const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+        const weatherRes = await fetch(weatherUrl);
+        const weatherData = await weatherRes.json();
+
+        document.getElementById('weather').innerHTML = `
+           Location: ${name}, ${country} <br>
+           Temperature: ${weatherData.main.temp}°C <br>
+          Condition: ${weatherData.weather[0].description} <br>
+           Wind: ${weatherData.wind.speed} m/s
+        `;
+      } catch (error) {
+        document.getElementById('weather').innerHTML = " Error fetching data.";
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
